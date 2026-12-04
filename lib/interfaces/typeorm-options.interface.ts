@@ -43,7 +43,7 @@ export type TypeOrmModuleOptions = {
    * and it will have to implement own retry mechanism (if necessary).
    */
   manualInitialization?: boolean;
-} & Partial<DataSourceOptions>;
+} & Partial<Omit<DataSourceOptions, 'name'>>;
 
 /**
  * @publicApi
