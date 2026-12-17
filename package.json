@@ -60,7 +60,7 @@
     "pg": "8.23.1",
     "prettier": "3.10.3",
     "reflect-metadata": "0.2.2",
-    "release-it": "21.2.0",
+    "release-it": "21.3.0",
     "rxjs": "7.8.2",
     "supertest": "7.3.2",
     "typeorm": "1.1.4",
