@@ -54,7 +54,7 @@
     "@types/node": "26.6.12",
     "@types/supertest": "7.2.1",
     "husky": "9.1.7",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "mysql": "2.18.1",
     "oxlint": "1.98.0",
     "pg": "8.23.1",
