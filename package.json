@@ -59,7 +59,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.7.1",
     "mysql": "2.18.1",
-    "oxlint": "1.98.0",
+    "oxlint": "1.99.0",
     "pg": "8.23.1",
     "prettier": "3.10.3",
     "reflect-metadata": "0.2.2",
