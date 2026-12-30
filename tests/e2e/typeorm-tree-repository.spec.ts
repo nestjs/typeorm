@@ -1,11 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import {
+  ChildEntity,
   Column,
+  DataSource,
   Entity,
   EntitySchema,
   PrimaryGeneratedColumn,
   Repository,
+  TableInheritance,
   Tree,
   TreeChildren,
   TreeParent,
@@ -24,6 +27,26 @@ class Folder {
 
   @TreeChildren()
   children: Folder[];
+}
+
+@Entity()
+@Tree('materialized-path')
+@TableInheritance({ column: { type: 'varchar', name: 'type' } })
+class Unit {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @TreeParent()
+  parent: Unit;
+
+  @TreeChildren()
+  children: Unit[];
+}
+
+@ChildEntity()
+class Team extends Unit {
+  @Column({ nullable: true })
+  name: string;
 }
 
 @Entity()
@@ -76,7 +99,10 @@ const TagSchema = new EntitySchema<Tag>({
   trees: [{ type: 'materialized-path' }],
 });
 
-describe('TypeOrm (tree repositories)', () => {
+describe.each([
+  { manualInitialization: false },
+  { manualInitialization: true },
+])('TypeOrm (tree repositories) with %o', ({ manualInitialization }) => {
   let app: INestApplication;
 
   beforeEach(async () => {
@@ -91,15 +117,26 @@ describe('TypeOrm (tree repositories)', () => {
           database: 'test',
           synchronize: true,
           autoLoadEntities: true,
+          manualInitialization,
           retryAttempts: 2,
           retryDelay: 1000,
         }),
-        TypeOrmModule.forFeature([Folder, File, CategorySchema, TagSchema]),
+        TypeOrmModule.forFeature([
+          Folder,
+          Unit,
+          Team,
+          File,
+          CategorySchema,
+          TagSchema,
+        ]),
       ],
     }).compile();
 
     app = module.createNestApplication();
     await app.init();
+    if (manualInitialization) {
+      await app.get(DataSource).initialize();
+    }
   });
 
   afterEach(async () => {
@@ -108,6 +145,12 @@ describe('TypeOrm (tree repositories)', () => {
 
   it('should inject a tree repository for a tree entity class', () => {
     expect(app.get(getRepositoryToken(Folder))).toBeInstanceOf(TreeRepository);
+  });
+
+  it('should inject a tree repository for a child of a tree entity', async () => {
+    const repository = app.get<TreeRepository<Team>>(getRepositoryToken(Team));
+    expect(repository).toBeInstanceOf(TreeRepository);
+    await expect(repository.findTrees()).resolves.toEqual([]);
   });
 
   it('should inject a tree repository for a tree entity schema', async () => {
