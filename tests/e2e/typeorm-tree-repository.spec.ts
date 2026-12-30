@@ -49,6 +49,31 @@ class Team extends Unit {
   name: string;
 }
 
+abstract class NamedUnit extends Unit {}
+
+@ChildEntity()
+class Squad extends NamedUnit {}
+
+@Entity()
+@TableInheritance({ column: { type: 'varchar', name: 'type' } })
+class Item {
+  @PrimaryGeneratedColumn()
+  id: number;
+}
+
+@ChildEntity()
+@Tree('materialized-path')
+class Section extends Item {
+  @TreeParent()
+  parent: Section;
+
+  @TreeChildren()
+  children: Section[];
+}
+
+@ChildEntity()
+class Chapter extends Section {}
+
 @Entity()
 class File {
   @PrimaryGeneratedColumn()
@@ -125,6 +150,10 @@ describe.each([
           Folder,
           Unit,
           Team,
+          Squad,
+          Item,
+          Section,
+          Chapter,
           File,
           CategorySchema,
           TagSchema,
@@ -151,6 +180,21 @@ describe.each([
     const repository = app.get<TreeRepository<Team>>(getRepositoryToken(Team));
     expect(repository).toBeInstanceOf(TreeRepository);
     await expect(repository.findTrees()).resolves.toEqual([]);
+  });
+
+  it('should inject a tree repository for a child with a plain class in between', async () => {
+    const repository = app.get<TreeRepository<Squad>>(
+      getRepositoryToken(Squad),
+    );
+    expect(repository).toBeInstanceOf(TreeRepository);
+    await expect(repository.findTrees()).resolves.toEqual([]);
+  });
+
+  it('should inject a regular repository for a child of a tree entity that is not the root', () => {
+    expect(app.get(getRepositoryToken(Section))).toBeInstanceOf(TreeRepository);
+    expect(app.get(getRepositoryToken(Chapter))).not.toBeInstanceOf(
+      TreeRepository,
+    );
   });
 
   it('should inject a tree repository for a tree entity schema', async () => {

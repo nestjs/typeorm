@@ -27,14 +27,17 @@ function isDeclaredAsTree(entity: EntityClassOrSchema): boolean {
   if (entity instanceof EntitySchema) {
     return !!entity.options.trees?.length;
   }
-  const { tables, trees } = getMetadataArgsStorage();
-  if (trees.some((tree) => tree.target === entity)) {
-    return true;
-  }
+  const { inheritances, tables, trees } = getMetadataArgsStorage();
   const isChildEntity = tables.some(
     (table) => table.target === entity && table.type === 'entity-child',
   );
-  return isChildEntity && isDeclaredAsTree(Object.getPrototypeOf(entity));
+  const root = isChildEntity
+    ? inheritances.find(
+        ({ target }) =>
+          typeof target === 'function' && entity.prototype instanceof target,
+      )?.target
+    : undefined;
+  return trees.some(({ target }) => target === entity || target === root);
 }
 
 export function createTypeOrmProviders(
