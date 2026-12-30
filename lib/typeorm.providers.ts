@@ -18,8 +18,6 @@ function isTreeEntity(
   const entityMetadata = dataSource.entityMetadatas.find(
     (meta) => meta.target === target,
   );
-  // Entity metadata is only built by `DataSource#initialize()`, so with
-  // `manualInitialization` the entity's own declaration is all there is.
   return entityMetadata
     ? typeof entityMetadata.treeType !== 'undefined'
     : isDeclaredAsTree(entity);
@@ -33,7 +31,6 @@ function isDeclaredAsTree(entity: EntityClassOrSchema): boolean {
   if (trees.some((tree) => tree.target === entity)) {
     return true;
   }
-  // A single table inheritance child shares the tree of its parent entity
   const isChildEntity = tables.some(
     (table) => table.target === entity && table.type === 'entity-child',
   );
